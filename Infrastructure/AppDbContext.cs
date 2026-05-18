@@ -16,7 +16,7 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<OrderEntity>()
-            .HasMany(o => OrderItems)
+            .HasMany(o => o.OrderItems)
             .WithOne(oi => oi.Order)
             .OnDelete(DeleteBehavior.Cascade);
 

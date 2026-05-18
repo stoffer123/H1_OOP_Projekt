@@ -5,16 +5,20 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Database ──────────────────────────────────────────────────────────────────
+//Database
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=app.db"));
+    options.UseSqlServer("Server=.\\SQLEXPRESS;Database=H1OOP;Trusted_Connection=True;TrustServerCertificate=True;"));
 
-// ── Dependency Injection ──────────────────────────────────────────────────────
-// Her binder vi Domain interface → Infrastructure implementation
+
+// Repositories
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
-// Services (use cases)
+// Services
 builder.Services.AddScoped<API.Services.CustomerService>();
+builder.Services.AddScoped<API.Services.ProductService>();
+builder.Services.AddScoped<API.Services.OrderService>();
 
 // ── Controllers + Swagger ─────────────────────────────────────────────────────
 builder.Services.AddControllers();
