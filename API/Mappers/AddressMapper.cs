@@ -6,7 +6,7 @@ namespace API.Mappers;
 public static class AddressMapper
 {
     // Domain → Record (DTO)
-    public static AddressRecord ToRecord(Address domain) => new AddressRecord(
+    public static AddressRecord ToRecord(this Address domain) => new AddressRecord(
         Id:          domain.Id,
         City:        domain.City,
         Country:     domain.Country,
@@ -17,7 +17,7 @@ public static class AddressMapper
     );
 
     // Record (DTO) → Domain
-    public static Address ToDomain(AddressRecord record) => new Address
+    public static Address ToDomain(this AddressRecord record) => new Address
     {
         Id          = record.Id,
         City        = record.City,

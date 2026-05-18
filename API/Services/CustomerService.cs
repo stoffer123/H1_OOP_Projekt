@@ -17,20 +17,20 @@ public class CustomerService
     public async Task<CustomerRecord?> GetByIdAsync(int id)
     {
         var customer = await _repository.GetByIdAsync(id);
-        return customer is null ? null : CustomerMapper.ToRecord(customer);
+        return customer is null ? null : customer.ToRecord();
     }
 
     public async Task<IEnumerable<CustomerRecord>> GetAllAsync()
     {
         var customers = await _repository.GetAllAsync();
-        return customers.Select(CustomerMapper.ToRecord);
+        return customers.Select(cm => cm.ToRecord());
     }
 
     public async Task<CustomerRecord> CreateAsync(CustomerRecord request)
     {
-        var domain = CustomerMapper.ToDomain(request);
+        var domain = request.ToDomain();
         var created = await _repository.AddAsync(domain);
-        return CustomerMapper.ToRecord(created);
+        return created.ToRecord();
     }
 
     public async Task<CustomerRecord?> UpdateAsync(int id, CustomerRecord request)
@@ -38,9 +38,9 @@ public class CustomerService
         var existing = await _repository.GetByIdAsync(id);
         if (existing is null) return null;
 
-        var domain = CustomerMapper.ToDomain(request);
+        var domain = request.ToDomain();
         var updated = await _repository.UpdateAsync(domain);
-        return CustomerMapper.ToRecord(updated);
+        return updated.ToRecord();
     }
 
     public async Task<bool> DeleteAsync(int id)
