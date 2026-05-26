@@ -15,8 +15,10 @@ public class CustomerApiService
     public async Task<CustomerModel?> GetByIdAsync(int id)
     {
         var response = await _client.GetAsync($"api/customer/{id}");
+
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             return null;
+
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<CustomerModel>();
     }

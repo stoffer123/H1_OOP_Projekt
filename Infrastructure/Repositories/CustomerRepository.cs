@@ -7,15 +7,16 @@ namespace Infrastructure.Repositories;
 
 public class CustomerRepository : ICustomerRepository
 {
-    private readonly AppDbContext _context;
+    private readonly IDbContextFactory<AppDbContext> _factory;
 
-    public CustomerRepository(AppDbContext context)
+    public CustomerRepository(IDbContextFactory<AppDbContext> factory)
     {
-        _context = context;
+        _factory = factory;
     }
 
     public async Task<Customer?> GetByIdAsync(int id)
     {
+        using var _context = _factory.CreateDbContext();
         var entity = await _context.Customers
             .Include(c => c.HomeAddress)   // Husk at loade navigations-property!
             .FirstOrDefaultAsync(c => c.Id == id);
@@ -25,6 +26,7 @@ public class CustomerRepository : ICustomerRepository
 
     public async Task<IEnumerable<Customer>> GetAllAsync()
     {
+        using var _context = _factory.CreateDbContext();
         var entities = await _context.Customers
             .Include(c => c.HomeAddress)
             .ToListAsync();
@@ -34,6 +36,7 @@ public class CustomerRepository : ICustomerRepository
 
     public async Task<Customer> AddAsync(Customer customer)
     {
+        using var _context = _factory.CreateDbContext();
         var entity = customer.ToEntity();
 
         _context.Customers.Add(entity);
@@ -45,6 +48,7 @@ public class CustomerRepository : ICustomerRepository
 
     public async Task<Customer> UpdateAsync(Customer customer)
     {
+        using var _context = _factory.CreateDbContext();
         var entity = customer.ToEntity();
 
         _context.Customers.Update(entity);
@@ -55,6 +59,7 @@ public class CustomerRepository : ICustomerRepository
 
     public async Task DeleteAsync(int id)
     {
+        using var _context = _factory.CreateDbContext();
         var entity = await _context.Customers.FindAsync(id);
 
         if (entity is not null)

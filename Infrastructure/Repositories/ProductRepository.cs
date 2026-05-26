@@ -10,15 +10,16 @@ namespace Infrastructure.Repositories
 {
     public class ProductRepository : IProductRepository
     {
-        private readonly AppDbContext _context;
+        private readonly IDbContextFactory<AppDbContext> _factory;
 
-        public ProductRepository(AppDbContext context)
+        public ProductRepository(IDbContextFactory<AppDbContext> factory)
         {
-            _context = context;
+            _factory = factory;
         }
 
         public async Task<Product?> GetByIdAsync(int id)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = await _context.Products
                 .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -27,6 +28,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<Product>> GetAllAsync()
         {
+            using var _context = _factory.CreateDbContext();
             var entities = await _context.Products
                 .ToListAsync();
 
@@ -35,6 +37,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Product> AddAsync(Product product)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = product.ToEntity();
 
             _context.Products.Add(entity);
@@ -46,6 +49,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Product> UpdateAsync(Product product)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = product.ToEntity();
 
             _context.Products.Update(entity);
@@ -56,6 +60,7 @@ namespace Infrastructure.Repositories
 
         public async Task DeleteAsync(int id)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = await _context.Products.FindAsync(id);
 
             if (entity is not null)

@@ -10,15 +10,16 @@ namespace Infrastructure.Repositories
 {
     public class OrderRepository : IOrderRepository
     {
-        private readonly AppDbContext _context;
+        private readonly IDbContextFactory<AppDbContext> _factory;
 
-        public OrderRepository(AppDbContext context)
+        public OrderRepository(IDbContextFactory<AppDbContext> factory)
         {
-            _context = context;
+            _factory = factory;
         }
 
         public async Task<Order> AddAsync(Order order)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = order.ToEntity();
 
             _context.Orders.Add(entity);
@@ -29,6 +30,7 @@ namespace Infrastructure.Repositories
 
         public async Task DeleteAsync(int id)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = await _context.Orders.FindAsync(id);
 
             if(entity is not null)
@@ -40,6 +42,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<Order>> GetAllAsync()
         {
+            using var _context = _factory.CreateDbContext();
             var entities = await _context.Orders
                 .Include(o => o.ShippingAddress)
                 .Include(o => o.OrderItems)
@@ -51,6 +54,7 @@ namespace Infrastructure.Repositories
 
         public async Task<IEnumerable<Order>> GetByCustomerIdAsync(int customerId)
         {
+            using var _context = _factory.CreateDbContext();
             var entities = await _context.Orders
                 .Where(o => o.CustomerId == customerId)
                 .Include(o => o.ShippingAddress)
@@ -63,6 +67,7 @@ namespace Infrastructure.Repositories
 
         public async Task<Order?> GetByIdAsync(int id)
         {
+            using var _context = _factory.CreateDbContext();
             var entity = await _context.Orders
                 .Include(o => o.ShippingAddress)
                 .Include(o => o.OrderItems)

@@ -1,14 +1,15 @@
 using Domain.Interfaces;
 using Infrastructure;
 using Infrastructure.Repositories;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.EntityFrameworkCore;
+using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //Database
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlServer("Server=.\\SQLEXPRESS;Database=H1OOP;Trusted_Connection=True;TrustServerCertificate=True;"));
-
 
 // Repositories
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
